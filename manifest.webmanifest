@@ -1,0 +1,10 @@
+{
+  "name": "BenchPress AI",
+  "short_name": "BenchPress AI",
+  "description": "Визуальный анализ движений при жиме лёжа",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1320",
+  "theme_color": "#101827",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

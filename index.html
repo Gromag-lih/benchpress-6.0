@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="BenchPress AI — анализ движения при жиме лёжа с помощью камеры и компьютерного зрения.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>BenchPress AI — анализ техники жима лёжа</title>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">BP</span><span>BenchPress <b>AI</b><small>ТЕХНИКА ПОД КОНТРОЛЕМ</small></span></a>
+  <div class="top-actions"><span class="live-dot" id="headerStatus">КАМЕРА НЕ ЗАПУЩЕНА</span><button class="button ghost" id="helpBtn">Как пользоваться</button></div>
+</header>
+
+<main class="page">
+  <section class="intro">
+    <div><p class="eyebrow">КОМПЬЮТЕРНОЕ ЗРЕНИЕ · ТРЕНИРОВКИ</p><h1>Контролируй технику.<br><span>Следи за прогрессом.</span></h1><p class="lead">Анализ положения тела и движений во время жима лёжа в реальном времени.</p></div>
+    <div class="intro-tag"><span class="tag-icon">✦</span><span>AI-ТРЕНЕР<br><b>в режиме реального времени</b></span></div>
+  </section>
+
+  <section class="workspace">
+    <div class="camera-card" id="cameraStage">
+      <div class="camera-head"><div><span class="section-kicker">МОНИТОРИНГ</span><h2>Камера тренировки</h2></div><span class="camera-state" id="cameraState">ОЖИДАНИЕ</span></div>
+      <div class="video-wrap" id="videoWrap">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="camera-placeholder" id="placeholder">
+          <div class="camera-symbol">◎</div><h3>Готов к анализу?</h3><p>Размести устройство так, чтобы тело и штанга были видны в кадре.</p>
+          <button class="button primary" id="startBtn">Включить камеру</button>
+        </div>
+        <div class="hud hud-left"><span class="hud-label">НАКЛОН ПЛЕЧ</span><strong><span id="shoulderAngle">—</span><small>°</small></strong><span class="hud-note" id="shoulderHint">Ожидание данных</span></div>
+        <div class="hud hud-right"><span class="hud-label">ПОВТОРЕНИЯ</span><strong id="repCount">0</strong><span class="hud-note">за текущий подход</span></div>
+        <button class="fullscreen-exit" id="fullscreenExitBtn" type="button" aria-label="Выйти из полноэкранного режима">✕ <span>Выйти</span></button>
+        <div class="video-bottom"><span class="tracking-pill"><i></i><span id="trackingText">ТРЕКИНГ ВЫКЛЮЧЕН</span></span><span class="video-tip">Скелет отображается поверх видео</span></div>
+      </div>
+      <div class="camera-controls">
+        <button class="button primary" id="toggleBtn">Включить камеру</button>
+        <button class="button secondary" id="switchBtn" disabled>⇄ Сменить камеру</button>
+        <button class="button secondary" id="fullscreenBtn" disabled>⛶ На весь экран</button>
+        <button class="button secondary" id="resetBtn">Сбросить повторы</button>
+      </div>
+      <section class="panel upload-panel">
+        <div class="panel-title"><div><span class="section-kicker">АНАЛИЗ ЗАПИСИ</span><h2>Загрузи видео жима</h2></div><span class="spark">▶</span></div>
+        <p class="upload-description">Выбери видео из галереи или файлов. BenchPress AI будет анализировать его покадрово: показывать скелет, угол плеч, угол локтя и считать повторения.</p>
+        <label class="button primary upload-label" for="videoFile">Выбрать видео</label>
+        <input id="videoFile" type="file" accept="video/*" hidden>
+        <div class="upload-file-name" id="uploadFileName">Видео не выбрано</div>
+        <div class="upload-actions">
+          <button class="button secondary" id="analyzeVideoBtn" disabled>▶ Анализировать видео</button>
+          <button class="button secondary" id="pauseVideoBtn" disabled>Ⅱ Пауза</button>
+        </div>
+        <p class="camera-footnote" id="uploadStatus">Поддерживаются MP4, MOV и другие форматы, которые воспроизводит браузер.</p>
+      </section>
+      <section class="panel report-panel" id="finalReport" hidden>
+        <div class="panel-title"><div><span class="section-kicker">ИТОГ АНАЛИЗА</span><h2>Отчёт тренировки</h2></div><span class="spark">✓</span></div>
+        <p class="report-summary" id="reportSummary">Анализ завершён.</p>
+        <div class="report-grid">
+          <div class="report-metric"><small>Повторения</small><strong id="reportReps">0</strong></div>
+          <div class="report-metric"><small>Средний угол локтя</small><strong id="reportElbowAvg">—</strong></div>
+          <div class="report-metric"><small>Мин. угол локтя</small><strong id="reportElbowMin">—</strong></div>
+          <div class="report-metric"><small>Средний наклон плеч</small><strong id="reportShoulderAvg">—</strong></div>
+          <div class="report-metric"><small>Качество отслеживания</small><strong id="reportTracking">—</strong></div>
+          <div class="report-metric"><small>Длительность видео</small><strong id="reportDuration">—</strong></div>
+        </div>
+        <div class="report-feedback" id="reportFeedback"></div>
+        <p class="report-disclaimer">Отчёт основан на видимых точках тела в одном видеокадре. Это ориентировочная оценка, а не медицинское заключение и не гарантия безопасной техники.</p>
+        <button class="button secondary" id="downloadReportBtn">↓ Скачать отчёт (.txt)</button>
+      </section>      <p class="camera-footnote">Для доступа к камере открой сайт по HTTPS и разреши использование камеры в браузере.</p>
+    </div>
+
+    <aside class="side-column">
+      <section class="panel coach-panel">
+        <div class="panel-title"><div><span class="section-kicker">ПОДСКАЗКИ</span><h2>AI-тренер</h2></div><span class="spark">✦</span></div>
+        <div class="coach-status" id="coachStatus"><span class="status-icon">◌</span><div><b>Ожидание камеры</b><small>Включи камеру для начала анализа</small></div></div>
+        <div class="checks">
+          <div class="check-row"><span>Тело в кадре</span><b id="bodyCheck">—</b></div>
+          <div class="check-row"><span>Плечи обнаружены</span><b id="shoulderCheck">—</b></div>
+          <div class="check-row"><span>Угол локтя</span><b id="elbowCheck">—</b></div>
+          <div class="check-row"><span>Отслеживание движения</span><b id="motionCheck">—</b></div>
+        </div>
+        <div class="coach-tip" id="coachTip">Поставь камеру сбоку от скамьи. Желательно, чтобы были видны плечо, локоть, запястье и таз.</div>
+      </section>
+      <section class="panel stats-panel">
+        <span class="section-kicker">ТЕКУЩИЙ ПОДХОД</span><h2>Показатели</h2>
+        <div class="stat-grid">
+          <div class="stat"><small>Повторения</small><strong id="sideReps">0</strong></div>
+          <div class="stat"><small>Угол локтя</small><strong><span id="elbowAngle">—</span><em>°</em></strong></div>
+          <div class="stat"><small>Наклон плеч</small><strong><span id="sideShoulder">—</span><em>°</em></strong></div>
+          <div class="stat"><small>Качество кадра</small><strong id="frameQuality">—</strong></div>
+        </div>
+      </section>
+      <section class="notice"><span>ⓘ</span><p>Это вспомогательная визуализация, а не медицинская или профессиональная оценка безопасности. Камера не измеряет давление на скамью и не подтверждает фактический контакт точек опоры.</p></section>
+    </aside>
+  </section>
+
+  <section class="how-section" id="how">
+    <div><span class="section-kicker">БЫСТРЫЙ СТАРТ</span><h2>Как получить точный кадр</h2></div>
+    <div class="steps">
+      <article><span>01</span><h3>Установи камеру</h3><p>Снимай сбоку под небольшим углом. Не обрезай плечи, локоть, кисть и таз.</p></article>
+      <article><span>02</span><h3>Проверь освещение</h3><p>Освети всё тело. Избегай контрового света и предметов, закрывающих суставы.</p></article>
+      <article><span>03</span><h3>Начни подход</h3><p>Следи за скелетом и показателями. Используй подсказки как ориентир, а не гарантию правильной техники.</p></article>
+    </div>
+  </section>
+  <footer><span>BenchPress AI · Учебный проект</span><span>Анализ выполняется в браузере</span></footer>
+</main>
+
+<dialog id="helpDialog"><div class="dialog-head"><h2>Как пользоваться BenchPress AI</h2><button class="icon-btn" id="closeHelp">✕</button></div><ol><li>Открой сайт по защищённому адресу HTTPS.</li><li>Нажми «Включить камеру» и разреши доступ.</li><li>Размести камеру сбоку, чтобы верхняя часть тела и таз были видны.</li><li>Нажми «На весь экран», чтобы увеличить видеопоток и показатели.</li><li>Скелет, угол плеч и примерный счётчик повторений появятся автоматически, когда модель обнаружит тело.</li></ol><p class="dialog-warning">Показатели зависят от ракурса, освещения и видимости суставов. Это демонстрационный инструмент компьютерного зрения, а не система сертификации техники.</p></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
